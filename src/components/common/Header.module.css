@@ -1,0 +1,51 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 40px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+  width: 100%;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logoMark {
+  display: flex;
+  padding: 7px;
+  border-radius: 8px;
+  background: var(--brand-primary);
+}
+.logoText {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.spacer {
+  flex: 1;
+}
+.divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-default);
+}
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+.name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+}

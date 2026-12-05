@@ -1,0 +1,237 @@
+/* Figma: A6 팝업 관리 (관리자) */
+.page {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+}
+.main {
+  display: flex;
+  justify-content: center;
+  padding: 48px 24px;
+}
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 1000px;
+  max-width: 100%;
+}
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.breadcrumb {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  white-space: pre;
+}
+.title {
+  font-size: 28px;
+  font-weight: 700;
+}
+.desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.spacer {
+  flex: 1;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  padding: 28px;
+}
+.newCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cardTitle {
+  font-size: 18px;
+  font-weight: 700;
+}
+.empty {
+  font-size: 14px;
+  color: var(--text-tertiary);
+}
+.emptyCurrent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.current {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+.previewBox {
+  width: 240px;
+  height: 284px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: linear-gradient(to right, #3b5bdb, #7048e8);
+}
+.previewBox img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.currentInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-width: 1px;
+}
+.infoRow {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+}
+.infoLabel {
+  width: 80px;
+  color: var(--text-tertiary);
+}
+.infoValue {
+  font-weight: 500;
+}
+.switchRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  font-size: 14px;
+  font-weight: 500;
+}
+/* Figma Switch/On: 44×24, radius 12, knob r9 */
+.switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: #ced4da;
+  flex-shrink: 0;
+  transition: background-color 0.15s;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.switchOn {
+  background: var(--brand-primary);
+}
+.switchOn::after {
+  transform: translateX(20px);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 150px;
+  border: 1.5px dashed var(--border-default);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.dropzone:hover,
+.dropzoneOver {
+  border-color: var(--brand-primary);
+  background: #ecfbf6;
+}
+.dropIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--brand-primary-soft);
+}
+.dropText {
+  font-size: 14px;
+  font-weight: 500;
+}
+.dropHint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  white-space: pre;
+}
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+}
+.fileIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--status-info-soft);
+  flex-shrink: 0;
+}
+.fileText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fileName {
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileMeta {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+.linkBtn {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.iconBtn {
+  display: flex;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.footHint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}

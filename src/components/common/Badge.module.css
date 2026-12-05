@@ -1,0 +1,23 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.brand {
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-dark);
+}
+.neutral {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+.warning {
+  background: var(--status-warning-soft);
+  color: var(--status-warning);
+}

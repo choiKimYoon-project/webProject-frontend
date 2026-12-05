@@ -1,0 +1,81 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 10px;
+  width: 100%;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.spacer {
+  flex: 1;
+}
+.title {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.percent {
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+}
+.meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: pre;
+}
+.link {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  transition: width 0.2s;
+}
+
+.up {
+  background: var(--status-info-soft);
+}
+.up .title,
+.up .percent {
+  color: var(--status-info);
+}
+.up .bar {
+  background: var(--status-info);
+}
+
+.ok {
+  background: var(--brand-primary-soft);
+}
+.ok .title,
+.ok .percent {
+  color: var(--brand-primary-dark);
+}
+.ok .bar {
+  background: var(--brand-primary-dark);
+}
+
+.fail {
+  background: var(--status-danger-soft);
+}
+.fail .title,
+.fail .percent {
+  color: var(--status-danger);
+}
+.fail .bar {
+  background: var(--status-danger);
+}
