@@ -1,9 +1,10 @@
-import { Route, Routes } from 'react-router-dom';
-import DevHome from './pages/DevHome';
-import LectureViewerPage from './pages/LectureViewer/LectureViewerPage';
-import AdminQnaPage from './pages/admin/AdminQnaPage';
-import DocumentManagePage from './pages/admin/DocumentManagePage';
-import PopupManagePage from './pages/admin/PopupManagePage';
+import { Route, Routes } from "react-router-dom";
+import DevHome from "./pages/DevHome";
+import LectureViewerPage from "./pages/LectureViewer/LectureViewerPage";
+import AdminQnaPage from "./pages/admin/AdminQnaPage";
+import DocumentManagePage from "./pages/admin/DocumentManagePage";
+import PopupManagePage from "./pages/admin/PopupManagePage";
+import LectureDetailPage from "./pages/LectureDetailPage";
 
 // 라우트 표
 //  [윤나경]
@@ -17,11 +18,21 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<DevHome />} />
-      <Route path="/lectures/:lectureId/watch" element={<LectureViewerPage />} />
-      <Route path="/lectures/:lectureId/videos/:videoId" element={<LectureViewerPage />} />
+      <Route
+        path="/lectures/:lectureId/watch"
+        element={<LectureViewerPage />}
+      />
+      <Route
+        path="/lectures/:lectureId/videos/:videoId"
+        element={<LectureViewerPage />}
+      />
       <Route path="/admin/lectures/:lectureId/qna" element={<AdminQnaPage />} />
-      <Route path="/admin/lectures/:lectureId/materials" element={<DocumentManagePage />} />
+      <Route
+        path="/admin/lectures/:lectureId/materials"
+        element={<DocumentManagePage />}
+      />
       <Route path="/admin/popups" element={<PopupManagePage />} />
+      <Route path="/lectures/:lectureId" element={<LectureDetailPage />} />
     </Routes>
   );
 }
