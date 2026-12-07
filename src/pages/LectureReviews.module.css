@@ -1,0 +1,41 @@
+/* [김성주] 수강평 탭 전용. 공통 스타일과 상세 대시보드 CSS 변경 없음. */
+.summary { display: flex; align-items: center; gap: 28px; }
+.average { min-width: 105px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.average > strong { font-size: 42px; line-height: 1.1; }
+.stars { position: relative; display: inline-block; color: #d9dde3; font-size: 16px; line-height: 1.2; letter-spacing: 1px; white-space: nowrap; flex-shrink: 0; }
+.filled { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: var(--status-warning); }
+.distribution { display: grid; flex: 1; gap: 8px; min-width: 0; }
+.distributionRow { display: grid; grid-template-columns: 24px minmax(0,1fr) minmax(24px,auto); align-items: center; gap: 8px; color: var(--text-tertiary); font-size: 12px; }
+.distributionRow > span:last-child { text-align: right; }
+.track { height: 6px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+.track > div { height: 100%; border-radius: inherit; background: #ffb02e; }
+.savedBadge { color: var(--brand-primary-dark); background: var(--brand-primary-soft); padding: 3px 6px; font-size: 11px; border-radius: 4px; }
+.form, .savedReview { margin-top: 12px; display: grid; gap: 12px; }
+.ratingRow { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--text-secondary); }
+.ratingButtons { display: flex; align-items: center; gap: 2px; }
+.ratingButtons button { padding: 1px 2px; font-size: 27px; line-height: 1.2; color: #d9dde3; }
+.ratingButtons button.selected, .ratingButtons button:hover { color: var(--status-warning); }
+.ratingButtons button:disabled { opacity: .65; }
+.ratingLabel { font-size: 12px; color: #b87400; font-weight: 500; }
+.form textarea { width: 100%; min-height: 112px; resize: vertical; border: 1px solid var(--border-default); border-radius: 7px; padding: 12px; background: var(--bg-surface); font-size: 14px; line-height: 1.6; }
+.form textarea:focus { outline: none; border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary); }
+.formFoot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; line-height: 1.5; }
+.actions { display: flex; gap: 8px; margin-left: auto; }
+.error { color: var(--status-danger); font-size: 13px; line-height: 1.5; }
+.login { color: var(--brand-primary-dark); text-decoration: underline; }
+.list { margin-top: 8px; }
+.review { display: flex; align-items: flex-start; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border-default); }
+.avatar { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 50%; background: var(--brand-primary-soft); color: var(--brand-primary-dark); font-size: 13px; font-weight: 700; }
+.reviewBody { flex: 1; min-width: 0; }
+.reviewMeta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 6px; }
+.reviewMeta strong { font-size: 13px; overflow-wrap: anywhere; }
+.reviewMeta .stars { font-size: 13px; letter-spacing: 0; }
+.reviewMeta time { color: var(--text-tertiary); font-size: 11px; }
+.reviewContent { font-size: 13px; line-height: 1.7; color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
+.savedReview > .reviewContent { min-height: 60px; padding: 12px; background: var(--bg-subtle); border-radius: 7px; }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 18px; }
+.pagination button { min-width: 30px; height: 30px; border: 1px solid var(--border-default); border-radius: 6px; font-size: 13px; color: var(--text-secondary); background: var(--bg-surface); }
+.pagination button:not(:disabled):hover { border-color: var(--brand-primary); }
+.pagination button.current { background: var(--brand-primary); color: var(--text-inverse); border-color: var(--brand-primary); }
+.pagination button:disabled { opacity: .5; }
+@media (max-width: 520px) { .summary { flex-direction: column; align-items: stretch; gap: 18px; } .average { align-self: center; } .formFoot { align-items: flex-start; } }

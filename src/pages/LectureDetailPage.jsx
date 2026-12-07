@@ -1,6 +1,6 @@
 // [김성주] 수강자용 강의 상세 (TASK 2)
 // 커리큘럼, 시청 기록, Q&A는 윤나경의 기존 API/페이지를 사용한다.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getLectureDetail } from '../api/lectureDetail';
 import { getViewer } from '../api/lecture';
@@ -10,6 +10,7 @@ import Button from '../components/common/Button';
 import Icon from '../components/common/Icon';
 import { formatDate } from '../utils/format';
 import styles from './LectureDetailPage.module.css';
+import LectureReviews from './LectureReviews';
 
 export default function LectureDetailPage() {
   const { lectureId } = useParams();
@@ -62,6 +63,11 @@ function LectureDetail({ lectureId }) {
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [lectureId, authLoading, user?.id, attempt]);
+
+  // TASK 5: 수강평 저장 후 상단 평점·수강생 수만 즉시 갱신 (탭/진도 상태 유지).
+  const updateReviewSummary = useCallback(({ avgScore, reviewCount, studentCount }) => {
+    setData(old => old ? { ...old, lecture: { ...old.lecture, avgScore, reviewCount, studentCount } } : old);
+  }, []);
 
   const toggleSection = (id) => setCollapsed((old) => {
     const next = new Set(old);
@@ -177,14 +183,7 @@ function LectureDetail({ lectureId }) {
                     </section>
                   </>
                 ) : (
-                  <>
-                    <section className={`${styles.panel} ${styles.reviewSummary}`} aria-label="수강평 요약">
-                      <div className={styles.reviewScore}><strong>{rating}</strong><Stars score={lecture.avgScore} /><span className={styles.muted}>{reviewCount}개의 수강평</span></div>
-                      <p className={styles.note}>별점별 분포는 수강평 API 연결 후 표시됩니다.</p>
-                    </section>
-                    <section className={styles.panel}><h2>내 수강평</h2><p className={styles.note}>수강평 등록 및 수정은 TASK 5에서 연결됩니다.</p></section>
-                    <section className={styles.panel}><div className={styles.headingGroup}><h2>전체 수강평</h2><span className={styles.muted}>{reviewCount}</span></div><p className={styles.note}>수강평 목록은 TASK 5에서 연결됩니다.</p></section>
-                  </>
+                  <LectureReviews key={`${lectureId}:${user?.id ?? 'guest'}`} lectureId={lectureId} onSummary={updateReviewSummary} />
                 )}
               </div>
               <aside className={`${styles.panel} ${styles.courseInfo}`} aria-label="강의 정보">
