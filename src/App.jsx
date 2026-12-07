@@ -5,6 +5,7 @@ import AdminQnaPage from "./pages/admin/AdminQnaPage";
 import DocumentManagePage from "./pages/admin/DocumentManagePage";
 import PopupManagePage from "./pages/admin/PopupManagePage";
 import LectureDetailPage from "./pages/LectureDetailPage";
+import AdminLectureDetailPage from "./pages/admin/AdminLectureDetailPage";
 
 // 라우트 표
 //  [윤나경]
@@ -33,6 +34,19 @@ export default function App() {
       />
       <Route path="/admin/popups" element={<PopupManagePage />} />
       <Route path="/lectures/:lectureId" element={<LectureDetailPage />} />
+
+      <Route
+        path="/admin/lectures/:lectureId"
+        element={<AdminLectureDetailPage />}
+      />
+      <Route
+        path="/admin/lectures/:lectureId/edit"
+        element={<AdminLectureDetailPage mode="edit" />}
+      />
+      <Route
+        path="/admin/lectures/:lectureId/reviews"
+        element={<AdminLectureDetailPage mode="reviews" />}
+      />
     </Routes>
   );
 }
