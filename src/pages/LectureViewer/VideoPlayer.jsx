@@ -18,7 +18,7 @@ const RESUME_TOAST_MS = 8_000;
 const rateLabel = (r) => `${Number.isInteger(r * 10) ? r.toFixed(1) : r}x`;
 
 export default function VideoPlayer({ video, onOpened }) {
-  const { user, loading: authLoading } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const wrapRef = useRef(null);
   const videoRef = useRef(null);
   const lastTimeRef = useRef(null);
@@ -39,7 +39,7 @@ export default function VideoPlayer({ video, onOpened }) {
 
   const src = video.hlsUrl || video.originalUrl;
   const playable = !!src && !['UPLOADING', 'FAILED'].includes(video.uploadStatus);
-  const canSave = !!user;
+  const canSave = !!user && !isAdmin; // 관리자는 진도를 남기지 않음
 
   // ---------- 1) 이어보기 위치 조회 + 열람 기록 ----------
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function VideoPlayer({ video, onOpened }) {
     (async () => {
       let pos = 0;
       let resume = false;
-      if (user) {
+      if (user && !isAdmin) {
         try {
           const p = await getProgress(video._id);
           pos = p.positionSec;

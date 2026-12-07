@@ -1,7 +1,8 @@
 // 우측 Q&A: 질문 작성(제목·내용) → 등록, 최신 등록순 목록, 답변 대기/완료, 관리자 답변
+//  - 수강자: 질문 작성 / 관리자: 질문 작성 칸 대신 각 질문 카드에서 바로 답변 등록·수정
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { createQuestion, getQuestions } from '../../api/lecture';
+import { createQuestion, getQuestions, saveReply } from '../../api/lecture';
 import { useAuth } from '../../auth/AuthContext';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
@@ -36,11 +37,12 @@ export function useQuestions(videoId) {
   }, [reload]);
 
   const prepend = (q) => setQuestions((list) => [q, ...list]);
-  return { questions, loading, error, reload, prepend };
+  const replace = (q) => setQuestions((list) => list.map((item) => (item._id === q._id ? { ...item, ...q, author: item.author } : item)));
+  return { questions, loading, error, reload, prepend, replace };
 }
 
 export default function QnaPanel({ videoId, qna, onClose }) {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const toast = useToast();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -82,7 +84,11 @@ export default function QnaPanel({ videoId, qna, onClose }) {
         </button>
       </div>
 
-      {user ? (
+      {isAdmin ? (
+        <div className={`${styles.askBox} ${styles.askLogin}`}>
+          <span className={styles.askHint}>관리자는 질문 대신 아래 질문에 바로 답변할 수 있어요.</span>
+        </div>
+      ) : user ? (
         <form className={styles.askBox} onSubmit={submit}>
           <input
             className={styles.askInput}
@@ -120,13 +126,40 @@ export default function QnaPanel({ videoId, qna, onClose }) {
         <p className={styles.qnaEmpty}>아직 등록된 질문이 없어요. 첫 질문을 남겨 보세요.</p>
       )}
       {qna.questions.map((q) => (
-        <QnaCard key={q._id} question={q} />
+        <QnaCard key={q._id} question={q} isAdmin={isAdmin} onReplied={qna.replace} />
       ))}
     </aside>
   );
 }
 
-function QnaCard({ question }) {
+function QnaCard({ question, isAdmin, onReplied }) {
+  const toast = useToast();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [saving, setSaving] = useState(false);
+  const showEditor = isAdmin && (!question.reply || editing);
+
+  const startEdit = () => {
+    setDraft(question.reply?.content || '');
+    setEditing(true);
+  };
+
+  const submitReply = async () => {
+    if (!draft.trim()) return toast.show('답변 내용을 입력해 주세요.', 'error');
+    setSaving(true);
+    try {
+      const { question: updated } = await saveReply(question._id, draft);
+      onReplied(updated);
+      toast.show(question.reply ? '답변을 수정했습니다.' : '답변을 등록했습니다.');
+      setEditing(false);
+      setDraft('');
+    } catch (e) {
+      toast.show(e.message, 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <article className={styles.qnaCard}>
       {question.answered ? <Badge>답변 완료</Badge> : <Badge tone="warning">답변 대기</Badge>}
@@ -135,13 +168,46 @@ function QnaCard({ question }) {
       <p className={styles.qMeta}>
         {question.author.name} · {formatDateTime(question.createdAt)}
       </p>
-      {question.reply && (
+      {question.reply && !showEditor && (
         <div className={styles.answer}>
           <div className={styles.answerHead}>
             <Icon name="reply" />
             <span>관리자 답변</span>
+            {isAdmin && (
+              <>
+                <span className={styles.spacer} />
+                <button type="button" className={styles.answerEdit} onClick={startEdit}>
+                  수정
+                </button>
+              </>
+            )}
           </div>
           <p className={styles.answerContent}>{question.reply.content}</p>
+        </div>
+      )}
+      {showEditor && (
+        <div className={styles.replyEditor}>
+          <div className={styles.answerHead}>
+            <Icon name="reply" />
+            <span>관리자 답변</span>
+          </div>
+          <textarea
+            className={styles.replyInput}
+            placeholder="답변을 입력하세요"
+            value={draft}
+            maxLength={2000}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <div className={styles.replyFoot}>
+            {editing && (
+              <Button variant="secondary" onClick={() => setEditing(false)} disabled={saving}>
+                취소
+              </Button>
+            )}
+            <Button onClick={submitReply} disabled={saving}>
+              {saving ? '저장 중…' : question.reply ? '답변 수정' : '답변 등록'}
+            </Button>
+          </div>
         </div>
       )}
     </article>

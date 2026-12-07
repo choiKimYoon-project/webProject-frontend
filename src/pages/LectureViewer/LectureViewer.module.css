@@ -505,3 +505,38 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* 관리자: 강의 보기 화면에서 바로 답변 */
+.answerEdit {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.answerEdit:hover {
+  color: var(--text-primary);
+}
+.replyEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.replyInput {
+  width: 100%;
+  height: 80px;
+  padding: 10px 12px;
+  border: 1px solid var(--brand-primary);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 19px;
+  resize: vertical;
+  outline: none;
+}
+.replyInput::placeholder {
+  color: var(--text-tertiary);
+}
+.replyFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
