@@ -6,6 +6,7 @@ import DocumentManagePage from "./pages/admin/DocumentManagePage";
 import PopupManagePage from "./pages/admin/PopupManagePage";
 import LectureDetailPage from "./pages/LectureDetailPage";
 import AdminLectureDetailPage from "./pages/admin/AdminLectureDetailPage";
+import AdminLectureFormPage from "./pages/admin/AdminLectureFormPage";
 
 // 라우트 표
 //  [윤나경]
@@ -41,8 +42,9 @@ export default function App() {
       />
       <Route
         path="/admin/lectures/:lectureId/edit"
-        element={<AdminLectureDetailPage mode="edit" />}
+        element={<AdminLectureFormPage />}
       />
+      <Route path="/admin/lectures/new" element={<AdminLectureFormPage />} />
       <Route
         path="/admin/lectures/:lectureId/reviews"
         element={<AdminLectureDetailPage mode="reviews" />}
