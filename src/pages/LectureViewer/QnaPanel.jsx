@@ -115,7 +115,7 @@ export default function QnaPanel({ videoId, qna, onClose }) {
       ) : (
         <div className={`${styles.askBox} ${styles.askLogin}`}>
           <span className={styles.askHint}>질문을 남기려면 로그인해 주세요.</span>
-          <Link to="/login" className={styles.askLoginLink}>
+          <Link to="/login" state={{ from: window.location.pathname }} className={styles.askLoginLink}>
             로그인
           </Link>
         </div>

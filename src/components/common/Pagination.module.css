@@ -1,0 +1,28 @@
+.nav {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.item {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+.item:not(:disabled):hover {
+  background: var(--bg-subtle);
+}
+.item:disabled {
+  opacity: 0.4;
+}
+.active,
+.active:not(:disabled):hover {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--text-inverse);
+}

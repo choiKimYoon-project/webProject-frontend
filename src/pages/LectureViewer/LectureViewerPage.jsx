@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { getViewer } from '../../api/lecture';
+import { useAuth } from '../../auth/AuthContext'; // [최현준] 비로그인 차단
 import Icon from '../../components/common/Icon';
 import CurriculumSidebar from './CurriculumSidebar';
 import VideoPlayer from './VideoPlayer';
@@ -25,6 +26,7 @@ export default function LectureViewerPage() {
   const [error, setError] = useState('');
   const [qnaOpen, setQnaOpen] = useState(true);
   const qna = useQuestions(videoId);
+  const { user, loading: authLoading } = useAuth();
 
   useEffect(() => {
     let alive = true;
@@ -46,8 +48,8 @@ export default function LectureViewerPage() {
     if (current) document.title = `${current.title} | ${data.lecture.title}`;
   }, [current, data]);
 
-  // 동영상을 열면 서버에서 완료 처리되므로 화면의 진도도 같이 갱신
-  const markOpened = useCallback((id) => {
+  // [최현준] 끝까지 본 동영상을 서버가 완료 처리하면 화면의 진도도 같이 갱신
+  const markCompleted = useCallback((id) => {
     setData((d) => {
       if (!d) return d;
       let changed = false;
@@ -66,6 +68,8 @@ export default function LectureViewerPage() {
     });
   }, []);
 
+  // [최현준] 비로그인 사용자는 강의 보기 불가 → 로그인 후 이 화면으로 돌아옴
+  if (!authLoading && !user) return <Navigate to="/login" state={{ from: window.location.pathname }} replace />;
   if (error) return <ViewerMessage lectureId={lectureId} message={error} />;
   if (!data) return <div className={styles.page} />;
 
@@ -116,7 +120,7 @@ export default function LectureViewerPage() {
         />
 
         <main className={styles.playerColumn}>
-          <VideoPlayer key={current._id} video={current} onOpened={markOpened} />
+          <VideoPlayer key={current._id} video={current} onCompleted={markCompleted} />
           <section className={styles.videoInfo}>
             <h1 className={styles.videoTitle}>
               {current.number}. {current.title}

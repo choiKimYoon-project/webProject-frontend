@@ -1,0 +1,133 @@
+/* =====================================================================
+   메인 화면 반응형 (과제: 큰 화면 2×4, 중간 4×2, 작은 화면 8×1)
+     ≥ 1024px : 4열 × 2행   (Figma 1440)
+     600~1023 : 2열 × 4행   (Figma 768)
+     < 600px  : 1열 × 8행   (Figma 375)
+   ===================================================================== */
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 40px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.title {
+  font-size: 24px;
+  font-weight: 700;
+}
+.total {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.message {
+  padding: 80px 24px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.retry {
+  color: var(--brand-primary-dark);
+  font-weight: 500;
+}
+
+/* 검색 결과 없음 (Figma 06) */
+.emptyIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text-tertiary);
+}
+.emptyTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.emptyText {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.showAll {
+  margin-top: 4px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.showAll:hover {
+  background: var(--bg-subtle);
+}
+
+.footer {
+  padding: 20px 24px;
+  border-top: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+/* 중간 화면: 4행 × 2열 */
+@media (max-width: 1023px) {
+  .main {
+    padding: 32px 24px 48px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* 작은 화면: 8행 × 1열 */
+@media (max-width: 599px) {
+  .main {
+    padding: 24px 16px 40px;
+    gap: 16px;
+  }
+  .title {
+    font-size: 20px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}

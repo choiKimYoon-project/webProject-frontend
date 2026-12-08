@@ -89,6 +89,9 @@ function LectureDetail({ lectureId }) {
   const percent = total > 0 ? Math.min(100, Math.round(completed / total * 100)) : 0;
   const showThumbnail = lecture?.thumbnailUrl && brokenThumbnail !== lecture.thumbnailUrl;
   const videoUrl = (id) => `/lectures/${lectureId}/videos/${id}`;
+  // [최현준] 비로그인 사용자는 동영상 재생·자료 다운로드 불가 → 로그인 페이지로 (돌아올 위치 전달)
+  const guest = !authLoading && !user;
+  const loginState = { from: `/lectures/${lectureId}` };
 
   const rating = lecture?.avgScore == null ? '-' : Number(lecture.avgScore).toFixed(1);
   const reviewCount = lecture?.reviewCount ?? 0;
@@ -110,6 +113,14 @@ function LectureDetail({ lectureId }) {
         {!data && !error && <p className={`${styles.container} ${styles.message}`} role="status">강의를 불러오는 중입니다.</p>}
         {lecture && (
           <>
+            {isAdmin && ( /* [최현준] 관리자 → 수강자 화면 미리보기에서 관리자 화면으로 돌아가기 */
+              <div className={styles.adminBar}>
+                <div className={`${styles.container} ${styles.adminBarInner}`}>
+                  <span>관리자 미리보기 · 수강자에게 보이는 화면입니다.</span>
+                  <Link to={`/admin/lectures/${lecture._id}`} className={styles.adminBarLink}>관리자 화면으로 돌아가기 →</Link>
+                </div>
+              </div>
+            )}
             <section className={styles.hero}>
               <div className={`${styles.container} ${styles.summary}`}>
                 <div className={styles.info}>
@@ -124,14 +135,14 @@ function LectureDetail({ lectureId }) {
                   <p className={styles.instructor}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>{lecture.instructorName}</p>
                 </div>
                 <div className={styles.previewCard}>
-                  {target ? <a className={styles.thumbnail} href={videoUrl(target._id)} target="_blank" rel="noopener noreferrer" aria-label="동영상 재생 (새 탭)">
+                  {target && !guest ? <a className={styles.thumbnail} href={videoUrl(target._id)} target="_blank" rel="noopener noreferrer" aria-label="동영상 재생 (새 탭)">
                     {showThumbnail ? <img src={lecture.thumbnailUrl} alt="" onError={() => setBrokenThumbnail(lecture.thumbnailUrl)} /> : <span className={styles.thumbFallback}>{lecture.title}</span>}
                     <span className={styles.playCircle} aria-hidden="true">▶</span>
                   </a> : <div className={styles.thumbnail}>{showThumbnail ? <img src={lecture.thumbnailUrl} alt="" onError={() => setBrokenThumbnail(lecture.thumbnailUrl)} /> : <span className={styles.thumbFallback}>{lecture.title}</span>}</div>}
                   <div className={styles.progressLabel}><span>진도율</span><strong>{completed} / {total}강 ({percent}%)</strong></div>
                   <div className={styles.track} role="progressbar" aria-label="학습 진도율" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><div className={styles.bar} style={{ width: `${percent}%` }} /></div>
-                  {target ? <a className={styles.primaryLink} href={videoUrl(target._id)} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> {lastVideo ? '이어보기' : '학습하기'}</a> : <Button className={styles.disabledPlay} disabled>재생 가능한 강의 없음</Button>}
-                  <p className={styles.recent}>{isAdmin ? '관리자 미리보기 · 진도 미저장' : !user ? '로그인하면 학습 진도가 저장됩니다.' : recentVideo ? `최근 학습: ${recentSection?.title ? recentSection.title + ' · ' : ''}${itemNumbers.get(recentVideo._id)}. ${recentVideo.title}` : '최근 학습 기록이 없습니다.'}</p>
+                  {guest ? <Link className={styles.primaryLink} to="/login" state={loginState}>로그인하고 학습하기</Link> : target ? <a className={styles.primaryLink} href={videoUrl(target._id)} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> {lastVideo ? '이어보기' : '학습하기'}</a> : <Button className={styles.disabledPlay} disabled>재생 가능한 강의 없음</Button>}
+                  <p className={styles.recent}>{isAdmin ? '관리자 미리보기 · 진도 미저장' : !user ? '로그인하면 강의를 보고 학습 진도를 저장할 수 있습니다.' : recentVideo ? `최근 학습: ${recentSection?.title ? recentSection.title + ' · ' : ''}${itemNumbers.get(recentVideo._id)}. ${recentVideo.title}` : '최근 학습 기록이 없습니다.'}</p>
                 </div>
               </div>
             </section>
@@ -169,8 +180,9 @@ function LectureDetail({ lectureId }) {
                               const doc = item.type === 'document';
                               const available = doc ? Boolean(item.downloadUrl) : playable(item);
                               const done = !doc && Boolean(user) && !isAdmin && item.completed;
-                              const content = <><Icon name={doc ? 'file-info' : done ? 'check-circle-done' : 'play-circle-brand'} /><span className={styles.itemTitle}>{itemNumbers.get(item._id)}. {item.title}</span>{doc && <span className={styles.fileBadge}>자료 · ZIP</span>}<span className={doc && available ? styles.download : styles.itemState}>{doc ? (available ? '다운로드' : '자료 없음') : !available ? '재생 불가' : done ? '시청 완료 · 새 탭에서 재생' : '새 탭에서 재생'}{doc && available && <Icon name="download" />}{!doc && available && <span aria-hidden="true">↗</span>}</span></>;
+                              const content = <><Icon name={doc ? 'file-info' : done ? 'check-circle-done' : 'play-circle-brand'} /><span className={styles.itemTitle}>{itemNumbers.get(item._id)}. {item.title}</span>{doc && <span className={styles.fileBadge}>자료 · ZIP</span>}<span className={doc && available && !guest ? styles.download : styles.itemState}>{guest && available ? (doc ? '로그인 후 다운로드' : '로그인 후 재생') : doc ? (available ? '다운로드' : '자료 없음') : !available ? '재생 불가' : done ? '시청 완료 · 새 탭에서 재생' : '새 탭에서 재생'}{!guest && doc && available && <Icon name="download" />}{!guest && !doc && available && <span aria-hidden="true">↗</span>}</span></>;
                               if (!available) return <div key={item._id} className={`${styles.item} ${styles.unavailable}`}>{content}</div>;
+                              if (guest) return <Link key={item._id} className={styles.item} to="/login" state={loginState}>{content}</Link>;
                               return doc ? (
                                 <a key={item._id} className={styles.item} href={item.downloadUrl} download={item.fileName}>{content}</a>
                               ) : (
@@ -195,7 +207,7 @@ function LectureDetail({ lectureId }) {
                   <div><dt>구성</dt><dd>동영상 {videos.length} · 자료 {documentCount}</dd></div>
                   <div><dt>최근 업데이트</dt><dd>{formatDate(lecture.updatedAt || lecture.createdAt) || '-'}</dd></div>
                 </dl>
-                <p className={styles.infoNote}>{isAdmin ? '관리자 미리보기에서는 학습 진도가 저장되지 않습니다.' : '별도 수강 신청 없이 강의를 볼 수 있습니다. 로그인하면 진도가 저장됩니다.'}</p>
+                <p className={styles.infoNote}>{isAdmin ? '관리자 미리보기에서는 학습 진도가 저장되지 않습니다.' : '별도 수강 신청 없이 로그인만 하면 강의를 보고 자료를 받을 수 있으며, 진도가 저장됩니다.'}</p>
               </aside>
             </div>
           </>

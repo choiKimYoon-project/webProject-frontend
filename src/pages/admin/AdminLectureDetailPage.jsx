@@ -10,6 +10,10 @@ import Icon from '../../components/common/Icon';
 import { useToast } from '../../components/common/Toast';
 import LectureAdminHeader from '../../components/admin/LectureAdminHeader';
 import DocumentItemModal from '../../components/admin/DocumentItemModal';
+// [최현준] 동영상 업로드 연결
+import VideoItemModal from '../../components/admin/VideoItemModal';
+import VideoStatusBadge from '../../components/admin/VideoStatusBadge';
+import { deleteVideo, getVideoDeleteImpact } from '../../api/videos';
 import styles from './AdminLectureDetailPage.module.css';
 
 export default function AdminLectureDetailPage({ mode = 'curriculum' }) {
@@ -42,6 +46,13 @@ function Curriculum({ lectureId, mode }) {
     }
   }, [lectureId]);
   useEffect(() => { load(); return () => requestRef.current?.abort(); }, [load]);
+  // [최현준] 변환 중(PROCESSING)인 동영상이 있으면 3초마다 상태 갱신
+  const converting = !!data?.sections.some(s => s.items.some(i => i.type === 'video' && i.uploadStatus === 'PROCESSING'));
+  useEffect(() => {
+    if (!converting) return undefined;
+    const timer = setInterval(load, 3000);
+    return () => clearInterval(timer);
+  }, [converting, load]);
   useEffect(() => {
     if (!menu) return;
     const close = (e) => { if (!e.target.closest?.('[data-curriculum-menu]')) setMenu(null); };
@@ -74,6 +85,18 @@ function Curriculum({ lectureId, mode }) {
     if (!window.confirm(`'${section.title}' 챕터를 삭제할까요?`)) return;
     mutate(() => deleteSection(lectureId, section._id), '챕터를 삭제했습니다.', () => { if (editor?.id === section._id) setEditor(null); });
   };
+  // [최현준] 동영상 삭제: 함께 지워질 시청 기록·질문 수를 한 번 안내하고 삭제
+  const removeVideo = async (video) => {
+    if (lock.current) return;
+    let impact;
+    try { impact = await getVideoDeleteImpact(video._id); }
+    catch (e) { return toast.show(e.message || '삭제 정보를 불러오지 못했습니다.', 'error'); }
+    const extra = impact.questions || impact.watchRecords
+      ? `\n\n이 동영상의 Q&A 질문 ${impact.questions}개와 수강생 시청 기록 ${impact.watchRecords}건도 함께 삭제되고, 수강생 진도가 다시 계산됩니다.`
+      : '';
+    if (!window.confirm(`'${video.title}' 동영상을 삭제할까요? 업로드 파일도 삭제됩니다.${extra}`)) return;
+    mutate(() => deleteVideo(video._id), '동영상 항목을 삭제했습니다.');
+  };
   const removeDoc = (doc) => {
     if (!window.confirm(`'${doc.title}' 자료를 삭제할까요? 업로드 파일도 삭제됩니다.`)) return;
     mutate(() => deleteDocument(doc._id), '자료 항목을 삭제했습니다.');
@@ -104,7 +127,6 @@ function Curriculum({ lectureId, mode }) {
           <div className={styles.headingText}><h2>커리큘럼</h2><span>{sections.length}개 챕터 · 항목 {itemCount}개</span></div>
           <Button disabled={busy || !!editor || !!modal} onClick={() => { setMenu(null); setEditor({ id: null, title: '' }); }}>+ 챕터 추가</Button>
         </div>
-        <p className={styles.integrationNote}>동영상 등록·수정·삭제는 영상 업로드 담당 코드가 합쳐진 뒤 연결됩니다. 현재는 기존 동영상 미리보기와 자료 관리가 가능합니다.</p>
         {!sections.length && !editor && <p className={styles.message}>등록된 챕터가 없습니다. 챕터를 추가해 주세요.</p>}
         {sections.map((section,index) => {
           const hasDoc = section.items.some(i => i.type === 'document');
@@ -123,17 +145,18 @@ function Curriculum({ lectureId, mode }) {
                 <Icon name={video ? 'play-circle-brand' : 'file-info'} />
                 <span className={video ? styles.videoTag : styles.docTag}>{video ? '동영상' : '자료'}</span>
                 {playable ? <a className={styles.itemTitle} href={`/lectures/${lectureId}/videos/${item._id}`} target="_blank" rel="noopener noreferrer" title="새 탭에서 동영상 미리보기">{numberOf.get(String(item._id))}. {item.title}</a> : <span className={styles.itemTitle}>{numberOf.get(String(item._id))}. {item.title}</span>}
+                {video && <VideoStatusBadge status={item.uploadStatus} />}
                 <span className={styles.filename} title={item.fileName}>{item.fileName || '파일 없음'}</span>
                 <div className={styles.actions}>
-                  <Action type="edit" label={video ? '동영상 수정 (연동 예정)' : '자료 수정'} disabled={video || busy || !!editor || !!modal} onClick={() => { setMenu(null); setModal({ section, document: item }); }} />
-                  <Action type="delete" label={video ? '동영상 삭제 (연동 예정)' : '자료 삭제'} disabled={video || busy || !!editor || !!modal} onClick={() => removeDoc(item)} />
+                  <Action type="edit" label={video ? '동영상 수정' : '자료 수정'} disabled={busy || !!editor || !!modal} onClick={() => { setMenu(null); setModal(video ? { kind: 'video', section, chapterNo: index + 1, video: item } : { section, document: item }); }} />
+                  <Action type="delete" label={video ? '동영상 삭제' : '자료 삭제'} disabled={busy || !!editor || !!modal} onClick={() => video ? removeVideo(item) : removeDoc(item)} />
                 </div>
               </div>;
             })}
             <div className={styles.addRow} data-curriculum-menu>
               <button type="button" className={styles.addButton} disabled={busy || !!editor || !!modal} aria-expanded={menu === section._id} onClick={() => setMenu(prev => prev === section._id ? null : section._id)}>+ 항목 추가 <Icon name="chevron-down" /></button>
               {menu === section._id && <div className={styles.menu}>
-                <button type="button" disabled><Icon name="play-circle-brand" /><span>동영상 항목<small>업로드 기능 연동 예정</small></span></button>
+                <button type="button" onClick={() => { setMenu(null); setModal({ kind: 'video', section, chapterNo: index + 1, video: null }); }}><Icon name="play-circle-brand" /><span>동영상 항목<small>MP4 파일 업로드</small></span></button>
                 <button type="button" disabled={hasDoc} onClick={() => { setMenu(null); setModal({ section, document: null }); }}><Icon name="file-info" /><span>자료 항목<small>{hasDoc ? '이미 자료가 등록되어 있습니다' : 'ZIP 압축파일 1개 업로드'}</small></span></button>
               </div>}
             </div>
@@ -142,7 +165,8 @@ function Curriculum({ lectureId, mode }) {
         {editor && !editor.id && sectionForm(`챕터 ${sections.length+1}`)}
       </>}
     </main>
-    {modal && <DocumentItemModal lectureId={lectureId} section={modal.section} document={modal.document} onClose={() => setModal(null)} onSaved={load} />}
+    {modal?.kind === 'video' && <VideoItemModal lectureId={lectureId} section={modal.section} chapterNo={modal.chapterNo} video={modal.video} onClose={() => setModal(null)} onSaved={load} />}
+    {modal && modal.kind !== 'video' && <DocumentItemModal lectureId={lectureId} section={modal.section} document={modal.document} onClose={() => setModal(null)} onSaved={load} />}
   </>;
 }
 

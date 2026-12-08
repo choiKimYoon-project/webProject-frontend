@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
-import DevHome from "./pages/DevHome";
+import MainPage from "./pages/MainPage";
+import LoginPage from "./pages/LoginPage";
 import LectureViewerPage from "./pages/LectureViewer/LectureViewerPage";
 import AdminQnaPage from "./pages/admin/AdminQnaPage";
 import DocumentManagePage from "./pages/admin/DocumentManagePage";
@@ -19,7 +20,9 @@ import AdminLectureFormPage from "./pages/admin/AdminLectureFormPage";
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<DevHome />} />
+      {/* [최현준] 메인 화면 */}
+      <Route path="/" element={<MainPage />} />
+      <Route path="/login" element={<LoginPage />} />
       <Route
         path="/lectures/:lectureId/watch"
         element={<LectureViewerPage />}

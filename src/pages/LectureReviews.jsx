@@ -205,7 +205,7 @@ export default function LectureReviews({ lectureId, onSummary }) {
             ) : (
               <>
                 수강평을 작성하려면{" "}
-                <Link className={styles.login} to="/">
+                <Link className={styles.login} to="/login" state={{ from: `${window.location.pathname}${window.location.search}` }}>
                   로그인
                 </Link>
                 해 주세요.

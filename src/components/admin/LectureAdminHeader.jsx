@@ -3,6 +3,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import Button from '../common/Button';
 import Icon from '../common/Icon';
+import DeleteLectureButton from './DeleteLectureButton'; // [최현준] 강의 전체 삭제
 import styles from './LectureAdminHeader.module.css';
 
 export default function LectureAdminHeader({ lecture, qnaCount }) {
@@ -41,6 +42,7 @@ export default function LectureAdminHeader({ lecture, qnaCount }) {
         <Button variant="secondary" onClick={() => navigate(`${base}/edit`)}>
           강의 정보 수정
         </Button>
+        <DeleteLectureButton lectureId={lecture._id} />
       </section>
       <nav className={styles.tabs}>
         {tabs.map((t) => (

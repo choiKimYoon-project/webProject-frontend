@@ -460,3 +460,26 @@ a.item:hover {
   filter: brightness(0) saturate(100%);
   opacity: 0.75;
 }
+
+/* [최현준] 관리자 미리보기 바 */
+.adminBar {
+  background: var(--brand-primary-soft, #eef2ff);
+  border-bottom: 1px solid var(--border-default, #e5e7eb);
+  font-size: 14px;
+}
+.adminBarInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.adminBarLink {
+  font-weight: 600;
+  color: var(--brand-primary, #4f46e5);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.adminBarLink:hover { text-decoration: underline; }

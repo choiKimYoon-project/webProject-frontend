@@ -1,0 +1,145 @@
+/* =====================================================================
+   검색/정렬 바 배치 (Figma)
+     데스크톱 : [기준][검색어][검색]        [최신순|평점순]   (1줄)
+     태블릿   : [기준][검색어][검색] / ...........[최신순|평점순] (2줄)
+     모바일   : [기준] ........[최신순|평점순] / [검색어][🔍]    (2줄)
+   ===================================================================== */
+.bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'field input submit sort';
+  align-items: center;
+  gap: 8px;
+}
+
+.field {
+  grid-area: field;
+}
+.select {
+  height: 40px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b6270' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+  appearance: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.inputWrap {
+  grid-area: input;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.inputIcon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+.input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  font-size: 13px;
+}
+.input::placeholder {
+  color: var(--text-tertiary);
+}
+.select:focus,
+.input:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-soft);
+}
+
+.submit {
+  grid-area: submit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
+  font-size: 13px;
+  font-weight: 700;
+}
+.submit:hover {
+  background: var(--brand-primary-dark);
+}
+.submitIcon {
+  display: none;
+}
+
+.sort {
+  grid-area: sort;
+  display: inline-flex;
+  padding: 3px;
+  margin-left: 16px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+}
+.sortBtn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.sortActive {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* 중간 화면: 정렬을 둘째 줄 오른쪽으로 */
+@media (max-width: 1023px) {
+  .bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'field input submit'
+      'sort  sort  sort';
+    row-gap: 12px;
+  }
+  .sort {
+    justify-self: end;
+    margin-left: 0;
+  }
+}
+
+/* 작은 화면: [기준 ... 정렬] / [검색어][아이콘] */
+@media (max-width: 599px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto 40px;
+    grid-template-areas:
+      'field sort sort'
+      'input input submit';
+    row-gap: 10px;
+  }
+  .field {
+    justify-self: start;
+  }
+  .submit {
+    width: 40px;
+    padding: 0;
+  }
+  .submitIcon {
+    display: block;
+  }
+  .submitText {
+    display: none;
+  }
+}

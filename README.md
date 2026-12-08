@@ -28,7 +28,8 @@ src/
   pages/
     LectureViewer/   강의 보기 (커리큘럼 · 플레이어 · Q&A)
     admin/           AdminQnaPage, DocumentManagePage, PopupManagePage
-    DevHome.jsx      개발용 임시 홈 (메인 화면이 들어오면 삭제)
+    MainPage.jsx     메인 화면 (강의 목록 · 검색/정렬 · 페이지네이션 · 팝업)
+    LoginPage.jsx    로그인
 ```
 
 ## [윤나경] 담당 화면
@@ -58,6 +59,6 @@ src/
   - 커리큘럼 관리의 [항목 추가 → 자료] / 자료 [수정]:
     `<DocumentItemModal lectureId={id} section={section} document={doc 또는 null} onClose={...} onSaved={reload} />`
   - `LectureAdminHeader` 는 임시로 만든 상단 요약/탭입니다. 김성주 님 컴포넌트가 있으면 그걸 쓰면 됩니다.
-- **메인(최현준)**: 메인 페이지 JSX 에 `<MainPopup />` 한 줄. `DevHome.jsx` 는 삭제.
+- **메인(최현준)**: `MainPage.jsx` 에 `<MainPopup />` 연결 완료. 임시 홈 `DevHome.jsx` 는 삭제함.
 - **공통 헤더**: `components/common/Header.jsx` 는 Figma Header 를 옮긴 것으로, 다른 화면에서도 써도 되고 교체해도 됩니다.
 - **동영상 업로드(최현준)**: `components/common/UploadStatus.jsx` 를 같이 쓰면 업로드 상태 UI 가 통일됩니다.

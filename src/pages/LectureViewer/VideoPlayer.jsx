@@ -1,6 +1,7 @@
 // =====================================================================
 //  동영상 플레이어 (HLS) + 이전 시청 위치 이어보기
-//   - 열면: 이어보기 위치 조회 → 서버에 "열람" 기록(완료 처리, 최근 시청 갱신)
+//   - 열면: 이어보기 위치 조회 → 서버에 "열람" 기록(최근 시청 갱신)
+//   - [최현준] 시청 완료는 끝까지 봤을 때 서버가 판정 → 응답 completed 가 true 면 onCompleted 호출
 //   - 재생 중 10초마다 / 일시정지 / 탭 닫기·이동 시 위치 저장
 //   - 컨트롤: 재생·일시정지, 소리, 배속, 전체화면, 탐색바, [처음부터 보기]
 // =====================================================================
@@ -17,7 +18,7 @@ const SAVE_INTERVAL_MS = 10_000;
 const RESUME_TOAST_MS = 8_000;
 const rateLabel = (r) => `${Number.isInteger(r * 10) ? r.toFixed(1) : r}x`;
 
-export default function VideoPlayer({ video, onOpened }) {
+export default function VideoPlayer({ video, onCompleted }) {
   const { user, isAdmin, loading: authLoading } = useAuth();
   const wrapRef = useRef(null);
   const videoRef = useRef(null);
@@ -57,8 +58,8 @@ export default function VideoPlayer({ video, onOpened }) {
           /* 조회 실패 시 처음부터 */
         }
         try {
-          await saveProgress(video._id, { positionSec: pos, watchedDeltaSec: 0 });
-          onOpened?.(video._id);
+          const r = await saveProgress(video._id, { positionSec: pos, watchedDeltaSec: 0 });
+          if (r?.completed) onCompleted?.(video._id);
         } catch {
           /* 저장 실패는 재생에 영향 없음 */
         }
@@ -115,11 +116,12 @@ export default function VideoPlayer({ video, onOpened }) {
       const el = videoRef.current;
       if (!canSave || !el || startPos === null) return; // 위치 확정 전에는 저장하지 않음(0으로 덮어쓰기 방지)
       const data = { positionSec: Math.round(el.currentTime * 10) / 10, watchedDeltaSec: Math.round(deltaRef.current * 10) / 10 };
+      if (Number.isFinite(el.duration) && el.duration > 0) data.durationSec = Math.round(el.duration * 10) / 10; // 서버에 길이가 없을 때 사용
       deltaRef.current = 0;
       if (onLeave) saveProgressOnLeave(video._id, data);
-      else saveProgress(video._id, data).catch(() => {});
+      else saveProgress(video._id, data).then((r) => r?.completed && onCompleted?.(video._id)).catch(() => {});
     },
-    [canSave, startPos, video._id]
+    [canSave, startPos, video._id, onCompleted]
   );
 
   useEffect(() => {

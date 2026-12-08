@@ -1,0 +1,4 @@
+/* [최현준] A4 동영상 항목 모달 - 공통 스타일은 DocumentItemModal.module.css 재사용 */
+.videoIcon {
+  background: var(--brand-primary-soft);
+}
