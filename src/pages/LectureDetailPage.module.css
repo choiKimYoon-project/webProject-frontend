@@ -65,6 +65,12 @@
 .rating strong {
   color: var(--text-inverse);
 }
+/* 수강생 수 강조: 상단 요약 */
+.studentCount {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-inverse);
+}
 .stars {
   position: relative;
   display: inline-block;
@@ -364,6 +370,10 @@ a.item:hover {
   font-weight: 500;
   overflow-wrap: anywhere;
   min-width: 0;
+}
+/* 수강생 수 강조: 강의 정보 패널 (.courseInfo dd 보다 우선하도록 선택자 구체화) */
+.courseInfo dd.studentCountValue {
+  font-weight: 800;
 }
 .infoNote {
   background: var(--bg-subtle);

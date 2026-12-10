@@ -130,7 +130,7 @@ function LectureDetail({ lectureId }) {
                   <div className={styles.meta}>
                     <span className={styles.rating}><Stars score={lecture.avgScore} /> <strong>{rating}</strong></span>
                     <span>수강평 {reviewCount}개</span>
-                    <span>수강생 {(lecture.studentCount ?? 0).toLocaleString()}명</span>
+                    <span>수강생 <strong className={styles.studentCount}>{(lecture.studentCount ?? 0).toLocaleString()}명</strong></span>
                   </div>
                   <p className={styles.instructor}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>{lecture.instructorName}</p>
                 </div>
@@ -202,7 +202,7 @@ function LectureDetail({ lectureId }) {
                 <h2>강의 정보</h2>
                 <dl>
                   <div><dt>강의자</dt><dd>{lecture.instructorName}</dd></div>
-                  <div><dt>수강생</dt><dd>{(lecture.studentCount ?? 0).toLocaleString()}명</dd></div>
+                  <div><dt>수강생</dt><dd className={styles.studentCountValue}>{(lecture.studentCount ?? 0).toLocaleString()}명</dd></div>
                   <div><dt>평균 별점</dt><dd>{rating === '-' ? '-' : `${rating} / 5.0`}</dd></div>
                   <div><dt>구성</dt><dd>동영상 {videos.length} · 자료 {documentCount}</dd></div>
                   <div><dt>최근 업데이트</dt><dd>{formatDate(lecture.updatedAt || lecture.createdAt) || '-'}</dd></div>
